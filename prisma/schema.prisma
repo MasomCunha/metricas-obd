@@ -1,12 +1,13 @@
-// Esquema escrito de forma portável: para migrar para Postgres basta trocar
-// `provider = "postgresql"` e a DATABASE_URL — sem enums nativos nem arrays.
+// Esquema portável (sem enums nativos nem arrays). Usa PostgreSQL.
+// Em produção (Render) a DATABASE_URL é injetada pelo blueprint a partir da BD.
+// Em local, define DATABASE_URL no .env para um Postgres (ver .env.example).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
