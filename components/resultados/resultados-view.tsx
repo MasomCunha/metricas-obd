@@ -79,79 +79,20 @@ export function ResultadosView({
     );
   }
 
+  // Uma tabela por classe (mantém a ordem já dada: classe asc, total desc).
+  const classes = Array.from(new Set(finais.map((f) => f.classe))).sort((a, b) =>
+    a.localeCompare(b)
+  );
+
   return (
     <div className="space-y-6">
-      {/* Classificação final */}
-      <Card>
-        <CardHeader className="flex-col items-start justify-between gap-3 space-y-0 sm:flex-row sm:items-center">
-          <div>
-            <CardTitle>Classificação final</CardTitle>
-            <CardDescription>
-              Média dos totais entre as provas em que cada binómio pontuou.
-            </CardDescription>
-          </div>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportarFinais(
-                finais.map((f) => ({
-                  cao: f.cao,
-                  dono: f.dono,
-                  classe: f.classe,
-                  nProvas: f.nProvas,
-                  totalMedio: arred(f.totalMedio),
-                  maximo: f.maximo,
-                  percentagemMedia: f.percentagemMedia,
-                  qualificacao: f.qualificacao.rotulo,
-                }))
-              )
-            }
-          >
-            <FileSpreadsheet /> Exportar (.xlsx)
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Cão</TableHead>
-                <TableHead>Dono / condutor</TableHead>
-                <TableHead>Classe</TableHead>
-                <TableHead className="text-right">Provas</TableHead>
-                <TableHead className="text-right">Total médio</TableHead>
-                <TableHead className="text-right">% média</TableHead>
-                <TableHead>Qualificação</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {finais.map((f) => (
-                <TableRow key={f.id}>
-                  <TableCell className="font-medium">{f.cao}</TableCell>
-                  <TableCell>{f.dono || "—"}</TableCell>
-                  <TableCell>{f.classeNome}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {f.nProvas}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {f.totalMedio.toLocaleString("pt-PT", {
-                      maximumFractionDigits: 2,
-                    })}
-                    <span className="text-muted-foreground"> / {f.maximo}</span>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {f.percentagemMedia}%
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={f.qualificacao.variante}>
-                      {f.qualificacao.rotulo}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      {/* Classificação final — uma tabela por classe */}
+      {classes.map((classe) => {
+        const linhas = finais.filter((f) => f.classe === classe);
+        return (
+          <ClasseTabela key={classe} classeNome={linhas[0].classeNome} linhas={linhas} />
+        );
+      })}
 
       {/* Classificação por equipas (clube) */}
       <Card>
@@ -227,5 +168,84 @@ export function ResultadosView({
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function ClasseTabela({
+  classeNome,
+  linhas,
+}: {
+  classeNome: string;
+  linhas: LinhaFinalView[];
+}) {
+  return (
+    <Card>
+      <CardHeader className="flex-col items-start justify-between gap-3 space-y-0 sm:flex-row sm:items-center">
+        <div>
+          <CardTitle>Classificação final — {classeNome}</CardTitle>
+          <CardDescription>
+            Média dos totais entre as provas em que cada binómio pontuou.
+          </CardDescription>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() =>
+            exportarFinais(
+              linhas.map((f) => ({
+                cao: f.cao,
+                dono: f.dono,
+                classe: f.classe,
+                nProvas: f.nProvas,
+                totalMedio: arred(f.totalMedio),
+                maximo: f.maximo,
+                percentagemMedia: f.percentagemMedia,
+                qualificacao: f.qualificacao.rotulo,
+              }))
+            )
+          }
+        >
+          <FileSpreadsheet /> Exportar (.xlsx)
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Cão</TableHead>
+              <TableHead>Dono / condutor</TableHead>
+              <TableHead className="text-right">Provas</TableHead>
+              <TableHead className="text-right">Total médio</TableHead>
+              <TableHead className="text-right">% média</TableHead>
+              <TableHead>Qualificação</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {linhas.map((f) => (
+              <TableRow key={f.id}>
+                <TableCell className="font-medium">{f.cao}</TableCell>
+                <TableCell>{f.dono || "—"}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {f.nProvas}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {f.totalMedio.toLocaleString("pt-PT", {
+                    maximumFractionDigits: 2,
+                  })}
+                  <span className="text-muted-foreground"> / {f.maximo}</span>
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {f.percentagemMedia}%
+                </TableCell>
+                <TableCell>
+                  <Badge variant={f.qualificacao.variante}>
+                    {f.qualificacao.rotulo}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
   );
 }
