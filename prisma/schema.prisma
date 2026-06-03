@@ -1,13 +1,15 @@
-// Esquema portável (sem enums nativos nem arrays). Usa PostgreSQL.
-// Em produção (Render) a DATABASE_URL é injetada pelo blueprint a partir da BD.
-// Em local, define DATABASE_URL no .env para um Postgres (ver .env.example).
+// Esquema portável (sem enums nativos nem arrays).
+//
+// LOCAL: usa SQLite (DATABASE_URL=file:./dev.db no .env) — nada para configurar.
+// DEPLOY (Render): o build converte automaticamente o provider para `postgresql`
+// (ver buildCommand no render.yaml). NÃO mudes este provider à mão.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 

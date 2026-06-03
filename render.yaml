@@ -1,7 +1,12 @@
-# Render Blueprint — calculadora de coeficiente (Next.js + Prisma + PostgreSQL).
+# Render Blueprint — calculadora de coeficiente (Next.js + Prisma).
+#
 # Como usar: Dashboard do Render -> New + -> Blueprint -> seleciona o repo metricas-obd.
-# O blueprint cria a base de dados Postgres E o web service, e liga-os automaticamente
+# O blueprint cria a base de dados PostgreSQL E o web service e liga-os automaticamente
 # (a DATABASE_URL é injetada a partir da BD — não tens de copiar nada à mão).
+#
+# IMPORTANTE: o repositório fica sempre em SQLite (para o desenvolvimento local ser
+# simples). É AQUI, no buildCommand, que se converte o provider do Prisma para
+# postgresql — apenas no servidor de build do Render, sem alterar o que está commitado.
 
 databases:
   - name: metricas-obd-db
@@ -15,8 +20,14 @@ services:
     region: frankfurt
     plan: free
     branch: main
-    # prisma generate -> cria o client; db push -> cria as tabelas no Postgres; depois o build Next.
-    buildCommand: npm install && npx prisma generate && npx prisma db push && npm run build
+    # 1) instala deps  2) converte o provider sqlite->postgresql (só no build)
+    # 3) gera o client  4) cria/atualiza as tabelas no Postgres  5) build Next.
+    buildCommand: |
+      npm install
+      sed -i 's/provider = "sqlite"/provider = "postgresql"/' prisma/schema.prisma
+      npx prisma generate
+      npx prisma db push
+      npm run build
     startCommand: npm start
     envVars:
       - key: DATABASE_URL
