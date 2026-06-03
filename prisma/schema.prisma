@@ -1,0 +1,81 @@
+// Esquema escrito de forma portável: para migrar para Postgres basta trocar
+// `provider = "postgresql"` e a DATABASE_URL — sem enums nativos nem arrays.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Clube a que um binómio pode (ou não) pertencer. Usado para a classificação por equipas.
+model Clube {
+  id        String    @id @default(cuid())
+  nome      String
+  createdAt DateTime  @default(now())
+  binomios  Binomio[]
+}
+
+// Registo partilhado de binómios (cão + dono + classe). Reutilizado em várias provas.
+model Binomio {
+  id         String      @id @default(cuid())
+  cao        String
+  dono       String
+  classe     String // "1" | "2" | "3"
+  clubeId    String?
+  clube      Clube?      @relation(fields: [clubeId], references: [id], onDelete: SetNull)
+  createdAt  DateTime    @default(now())
+  inscricoes Inscricao[]
+}
+
+model Prova {
+  id         String      @id @default(cuid())
+  nome       String
+  local      String?
+  data       DateTime?
+  campoC3    String      @default("{\"elementos\":[]}") // CampoC3Layout serializado em JSON
+  createdAt  DateTime    @default(now())
+  juizes     Juiz[]
+  inscricoes Inscricao[]
+}
+
+model Juiz {
+  id      String @id @default(cuid())
+  provaId String
+  prova   Prova  @relation(fields: [provaId], references: [id], onDelete: Cascade)
+  nome    String @default("")
+  ordem   Int
+  notas   Nota[]
+}
+
+// Um binómio inscrito numa prova (= "participante" dessa prova).
+model Inscricao {
+  id        String  @id @default(cuid())
+  provaId   String
+  prova     Prova   @relation(fields: [provaId], references: [id], onDelete: Cascade)
+  binomioId String
+  binomio   Binomio @relation(fields: [binomioId], references: [id], onDelete: Cascade)
+  notas     Nota[]
+
+  // Condições em que este binómio competiu nesta prova (para métricas). Tudo nullável.
+  temperatura String? // "frio" | "ameno" | "calor"
+  chuva       Boolean?
+  horario     String? // "diurno" | "noturno"
+  hora        Int? // 1..24
+
+  @@unique([provaId, binomioId])
+}
+
+model Nota {
+  id          String    @id @default(cuid())
+  inscricaoId String
+  inscricao   Inscricao @relation(fields: [inscricaoId], references: [id], onDelete: Cascade)
+  exercicio   Int // numero do exercício
+  juizId      String
+  juiz        Juiz      @relation(fields: [juizId], references: [id], onDelete: Cascade)
+  valor       Float
+
+  @@unique([inscricaoId, exercicio, juizId])
+}

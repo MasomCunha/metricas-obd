@@ -1,0 +1,29 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# env
+.env
+.env*.local
+
+# prisma / sqlite (manter /prisma/migrations no repo)
+/prisma/dev.db
+/prisma/dev.db-journal
+
+# tooling de dev (skills/agents locais) — fora do repo
+.agents/
+skills-lock.json
+
+# debug / logs
+npm-debug.log*
+*.tsbuildinfo
+
+# misc
+.DS_Store
