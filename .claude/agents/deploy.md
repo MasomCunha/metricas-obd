@@ -16,8 +16,9 @@ Este projeto usa uma estratégia deliberada de **dois ambientes**:
   `.env` tem `DATABASE_URL="file:./dev.db"`). É assim que o programador trabalha — simples,
   sem instalar Postgres.
 - **PRODUÇÃO (Render)** → **PostgreSQL**. A conversão acontece **só no servidor de build**,
-  via `sed` no `buildCommand` do `render.yaml`. O blueprint cria a BD Postgres e injeta a
-  `DATABASE_URL`.
+  via `sed` no `buildCommand` do `render.yaml`. A BD Postgres é **externa** (Neon/Supabase,
+  free sem expiração — a Postgres free do Render expira aos 30 dias) e a `DATABASE_URL` é
+  definida à mão no Environment do web service no Render (`sync: false` no blueprint).
 
 **Regra de ouro:** o que está **commitado fica sempre em SQLite**. NUNCA faças commit com
 `provider = "postgresql"` no `schema.prisma`. A conversão é responsabilidade do

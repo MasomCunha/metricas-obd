@@ -1,17 +1,16 @@
 # Render Blueprint — calculadora de coeficiente (Next.js + Prisma).
 #
 # Como usar: Dashboard do Render -> New + -> Blueprint -> seleciona o repo metricas-obd.
-# O blueprint cria a base de dados PostgreSQL E o web service e liga-os automaticamente
-# (a DATABASE_URL é injetada a partir da BD — não tens de copiar nada à mão).
+#
+# BASE DE DADOS: a PostgreSQL é EXTERNA (ex.: Neon / Supabase, plano gratuito que não
+# expira). A PostgreSQL free do Render expira ao fim de 30 dias e é apagada — por isso
+# deixou de ser criada aqui. A DATABASE_URL é definida à mão no dashboard do Render
+# (Environment do web service), com a connection string do fornecedor externo
+# (incluir ?sslmode=require).
 #
 # IMPORTANTE: o repositório fica sempre em SQLite (para o desenvolvimento local ser
 # simples). É AQUI, no buildCommand, que se converte o provider do Prisma para
 # postgresql — apenas no servidor de build do Render, sem alterar o que está commitado.
-
-databases:
-  - name: metricas-obd-db
-    plan: free
-    region: frankfurt
 
 services:
   - type: web
@@ -30,9 +29,8 @@ services:
       npm run build
     startCommand: npm start
     envVars:
+      # Definida à mão no dashboard (sync: false = o Render pede o valor, não vem do repo).
       - key: DATABASE_URL
-        fromDatabase:
-          name: metricas-obd-db
-          property: connectionString
+        sync: false
       - key: NODE_VERSION
         value: "20"
